@@ -45,6 +45,7 @@ const PARTS = ['exe.part00','exe.part01','exe.part02','exe.part03','exe.part04',
 const TOTAL = 81509710;
 const SHA256 = 'a90e70724e1f5b4bbc7085ee6e697bcc8247b93bc71a5d245501219074e1ea2e';
 const FILENAME = 'VaultTrack-Setup-1.0.1.exe';
+const VER = '1.0.1';   // stamped onto every chunk URL so a cached older build can never be reused
 const $ = id => document.getElementById(id);
 
 async function run() {
@@ -52,7 +53,7 @@ async function run() {
     let got = 0;
     const chunks = [];
     for (let i = 0; i < PARTS.length; i++) {
-      const res = await fetch(PARTS[i], { cache: 'force-cache' });
+      const res = await fetch(PARTS[i] + '?v=' + VER, { cache: 'default' });
       if (!res.ok) throw new Error('part ' + i + ' failed (' + res.status + ')');
       const buf = await res.arrayBuffer();
       chunks.push(buf);
@@ -61,13 +62,13 @@ async function run() {
       $('fill').style.width = pctv + '%';
       $('pct').textContent = pctv + '% · ' + (got / 1048576).toFixed(1) + ' / ' + (TOTAL / 1048576).toFixed(1) + ' MB';
     }
-    if (got !== TOTAL) throw new Error('size mismatch: got ' + got);
+    if (got !== TOTAL) throw new Error('Got ' + got.toLocaleString() + ' bytes, expected ' + TOTAL.toLocaleString() + ' — your browser served cached pieces of an older build. Press Ctrl+Shift+R, then try again.');
     $('status').textContent = 'Verifying integrity…';
     const blob = new Blob(chunks, { type: 'application/octet-stream' });
     const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
     const hex = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
     $('hash').textContent = 'SHA-256: ' + hex;
-    if (hex !== SHA256) throw new Error('checksum mismatch — try a hard refresh (Ctrl+Shift+R)');
+    if (hex !== SHA256) throw new Error('Checksum did not match — press Ctrl+Shift+R to clear cached pieces, then try again.');
     $('fill').style.width = '100%';
     $('pct').innerHTML = '100% · <span class="ok">✓ verified</span>';
     $('title').textContent = 'Installer ready';
