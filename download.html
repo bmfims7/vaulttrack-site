@@ -7,20 +7,20 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
-  :root { --bg:#050509; --card:#12121b; --line:#26263a; --text:#f2f2f8; --text2:#b9b9c9; --muted:#8b8b99; --green:#2bd97c; --red:#ff5d5d; }
+  :root { --bg:#000; --card:#0a0a0c; --line:rgba(255,255,255,.09); --text:#f4f4f6; --text2:#a0a0aa; --muted:#6e6e78; --green:#00e57a; --red:#ff2f4d; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; display:grid; place-items:center; padding:20px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:36px; max-width:480px; width:100%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 40px rgba(43,217,124,.06); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:36px; max-width:480px; width:100%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.7), 0 0 44px rgba(0,229,122,.07); }
   .logo { font-size:26px; font-weight:800; margin-bottom:6px; }
   .logo b { color:var(--green); }
   h1 { font-size:19px; font-weight:800; margin:14px 0 6px; }
   p { color:var(--text2); font-size:14px; }
   .bar { height:10px; background:#0a0a12; border:1px solid var(--line); border-radius:99px; overflow:hidden; margin:22px 0 10px; }
-  .fill { height:100%; width:0%; background:linear-gradient(90deg,#1a9e5c,var(--green)); border-radius:99px; transition:width .2s; box-shadow:0 0 12px rgba(43,217,124,.6); }
+  .fill { height:100%; width:0%; background:var(--green); border-radius:99px; transition:width .2s; box-shadow:0 0 12px rgba(0,229,122,.7); }
   .pct { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .ok { color:var(--green); font-weight:800; }
   .err { color:var(--red); font-weight:700; }
-  .btn { display:inline-block; margin-top:18px; background:var(--green); color:#04120a; font-weight:800; font-size:15px; padding:13px 28px; border-radius:12px; border:none; cursor:pointer; text-decoration:none; }
+  .btn { display:inline-block; margin-top:18px; background:var(--green); color:#000; font-weight:800; font-size:15px; padding:13px 28px; border-radius:12px; border:none; cursor:pointer; text-decoration:none; }
   .btn:hover { filter:brightness(1.1); }
   .note { font-size:12px; color:var(--muted); margin-top:16px; line-height:1.6; }
   .hash { font-family:ui-monospace,monospace; font-size:10.5px; word-break:break-all; color:var(--muted); margin-top:10px; }

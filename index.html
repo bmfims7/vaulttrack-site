@@ -3,278 +3,273 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VaultTrack — your collection, tracked like a portfolio</title>
-<meta name="description" content="Free collection tracker for Pokémon cards, LEGO, Funko, CS2 skins and sports cards. Live prices from real sales, QR box labels, price alerts, and a leaderboard for your crew.">
-<meta property="og:title" content="VaultTrack — your collection, tracked like a portfolio">
-<meta property="og:description" content="Live prices from real sales · QR labels for every box · alerts, achievements and a leaderboard. Free.">
-<meta property="og:image" content="icon-512.png">
+<title>VaultTrack — know what your collection is actually worth</title>
+<meta name="description" content="Track Pokémon, LEGO, Funko, sports cards, watches and CS2 skins in one vault. Real market prices with the evidence behind every number. Free, private, yours.">
+<meta property="og:title" content="VaultTrack — know what your collection is actually worth">
+<meta property="og:description" content="Every number shows its source: a completed sale, a modelled valuation, or somebody's asking price. Most collection apps never tell you which.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root {
-  --bg: #050509; --bg2: #0a0a12; --card: #12121b; --line: #26263a;
-  --text: #f2f2f8; --text2: #b9b9c9; --muted: #8b8b99;
-  --green: #2bd97c; --cyan: #22d3ee; --magenta: #e879f9; --yellow: #f5c944; --red: #ff5d5d;
-  --pokemon: #b78a00; --funko: #12a2b5; --lego: #e04a55; --steam: #3987e5; --sports: #199e70; --other: #9085e9;
-}
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden; }
-a { color: inherit; text-decoration: none; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  /* VaultTrack v9 "Blackbox" — the same system the app uses.
+     Black base. Green = value, red = loss, yellow = attention. Colour only where it means something. */
+  :root {
+    --page:#000; --s1:#0a0a0c; --s2:#121216; --s3:#1c1c22;
+    --text:#f4f4f6; --text2:#a0a0aa; --muted:#6e6e78;
+    --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.14);
+    --green:#00e57a; --green-dim:rgba(0,229,122,.13); --green-line:rgba(0,229,122,.42);
+    --red:#ff2f4d; --red-dim:rgba(255,47,77,.13); --red-line:rgba(255,47,77,.42);
+    --yellow:#ffd400; --yellow-dim:rgba(255,212,0,.13); --yellow-line:rgba(255,212,0,.42);
+    --r:14px; --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body {
+    background:var(--page); color:var(--text); font-size:16px; line-height:1.6;
+    font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before {
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(900px 460px at 50% -8%, rgba(0,229,122,.07), transparent 62%),
+      radial-gradient(700px 380px at 90% 40%, rgba(255,212,0,.028), transparent 60%);
+  }
+  body::after {
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.016) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.016) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 55% at 50% 0%,#000,transparent 78%);
+    mask-image:radial-gradient(ellipse 90% 55% at 50% 0%,#000,transparent 78%);
+  }
+  a { color:inherit; text-decoration:none; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 22px; }
 
-/* nav */
-nav { position: sticky; top: 0; z-index: 50; background: rgba(5,5,9,.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-.nav-in { display: flex; align-items: center; gap: 26px; height: 62px; }
-.logo { font-size: 21px; font-weight: 800; letter-spacing: -.3px; display: flex; align-items: center; gap: 9px; }
-.logo .mark { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #103324, #0a0a12); border: 1px solid var(--green); color: var(--green); display: grid; place-items: center; font-size: 16px; box-shadow: 0 0 14px rgba(43,217,124,.35); }
-.logo span b { color: var(--green); }
-.nav-links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; color: var(--text2); font-weight: 600; }
-.nav-links a:hover { color: var(--text); }
-.btn { display: inline-block; font-weight: 800; font-size: 14.5px; padding: 11px 22px; border-radius: 11px; border: 1px solid var(--line); background: var(--card); color: var(--text); transition: .15s; cursor: pointer; }
-.btn:hover { border-color: var(--green); transform: translateY(-1px); }
-.btn.primary { background: var(--green); border-color: var(--green); color: #04120a; box-shadow: 0 0 22px rgba(43,217,124,.35); }
-.btn.primary:hover { box-shadow: 0 0 34px rgba(43,217,124,.55); }
-.btn.big { font-size: 16.5px; padding: 15px 30px; border-radius: 13px; }
-nav .btn { padding: 8px 18px; }
+  /* ---- nav ---- */
+  nav {
+    position:sticky; top:0; z-index:20; backdrop-filter:blur(18px);
+    background:linear-gradient(180deg,rgba(0,0,0,.94),rgba(0,0,0,.78));
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap { display:flex; align-items:center; justify-content:space-between; height:64px; gap:16px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:-.5px; }
+  .mark { width:28px; height:28px; border-radius:8px; display:grid; place-items:center;
+    background:var(--green); color:#000; font-weight:900; font-size:15px; box-shadow:0 0 20px rgba(0,229,122,.4); }
+  .brand b { color:var(--green); }
+  .nav-links { display:flex; gap:22px; align-items:center; font-size:14px; color:var(--text2); font-weight:600; }
+  .nav-links a:hover { color:var(--text); }
+  @media (max-width:720px) { .nav-links a.hide-sm { display:none; } }
 
-/* hero */
-.hero { position: relative; padding: 84px 0 60px; text-align: center; }
-.hero::before { content: ''; position: absolute; inset: -120px 0 0; background:
-  radial-gradient(600px 320px at 30% 10%, rgba(43,217,124,.13), transparent 70%),
-  radial-gradient(520px 300px at 72% 6%, rgba(34,211,238,.10), transparent 70%),
-  radial-gradient(420px 260px at 55% 30%, rgba(232,121,249,.07), transparent 70%);
-  pointer-events: none; }
-.hero > .wrap { position: relative; }
-.pill { display: inline-block; font-size: 12.5px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--green); background: rgba(43,217,124,.09); border: 1px solid rgba(43,217,124,.35); padding: 6px 14px; border-radius: 99px; margin-bottom: 22px; }
-h1 { font-size: clamp(34px, 6vw, 62px); line-height: 1.08; letter-spacing: -1.5px; font-weight: 850; }
-h1 .neon { color: var(--green); text-shadow: 0 0 28px rgba(43,217,124,.45); }
-.sub { font-size: clamp(16px, 2.2vw, 19.5px); color: var(--text2); max-width: 640px; margin: 20px auto 0; }
-.cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
-.cta-note { color: var(--muted); font-size: 13px; margin-top: 14px; }
-.cats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
-.cat { font-size: 13px; font-weight: 750; padding: 7px 15px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--text2); }
-.cat i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
+  /* ---- buttons ---- */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    padding:13px 22px; border-radius:11px; font-weight:750; font-size:15px; cursor:pointer;
+    border:1px solid var(--line); background:var(--s2); color:var(--text); transition:all .15s; min-height:46px; }
+  .btn:hover { border-color:var(--line2); background:var(--s3); }
+  .btn.go { background:var(--green); color:#000; border-color:var(--green); font-weight:800; }
+  .btn.go:hover { background:#16ff8d; box-shadow:0 0 32px rgba(0,229,122,.35); }
+  .btn.sm { padding:9px 16px; font-size:13.5px; min-height:38px; }
 
-/* mock app window */
-.mock { margin: 54px auto 0; max-width: 860px; background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(43,217,124,.06); overflow: hidden; text-align: left; }
-.mock-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.dot { width: 11px; height: 11px; border-radius: 50%; background: #2a2a3a; }
-.dot.g { background: var(--green); opacity: .8; }
-.mock-url { margin-left: 10px; font-size: 12px; color: var(--muted); background: var(--card); border-radius: 7px; padding: 4px 12px; }
-.mock-body { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; padding: 22px; }
-.m-label { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
-.m-value { font-size: 40px; font-weight: 850; letter-spacing: -1px; margin: 2px 0 4px; }
-.m-delta { font-size: 13.5px; font-weight: 800; color: var(--green); }
-.m-chart { margin-top: 14px; }
-.m-side { display: flex; flex-direction: column; gap: 10px; }
-.m-tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
-.m-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
-.m-t1 { font-size: 13.5px; font-weight: 750; }
-.m-t2 { font-size: 11.5px; color: var(--muted); }
-.m-amt { margin-left: auto; font-weight: 800; font-size: 13.5px; }
-.m-bar { height: 9px; border-radius: 99px; overflow: hidden; display: flex; margin-top: 12px; }
-@media (max-width: 720px) { .mock-body { grid-template-columns: 1fr; } }
+  /* ---- hero ---- */
+  header { padding:90px 0 70px; text-align:center; }
+  .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:750;
+    letter-spacing:.4px; color:var(--green); background:var(--green-dim); border:1px solid var(--green-line);
+    padding:6px 14px; border-radius:99px; margin-bottom:26px; }
+  h1 { font-size:clamp(36px,6.4vw,68px); line-height:1.04; font-weight:850; letter-spacing:-2.4px; }
+  h1 .hl { color:var(--green); }
+  .lede { font-size:clamp(16px,2vw,20px); color:var(--text2); max-width:620px; margin:22px auto 0; }
+  .cta { display:flex; gap:12px; justify-content:center; margin-top:34px; flex-wrap:wrap; }
+  .cta-note { font-size:12.5px; color:var(--muted); margin-top:16px; }
 
-/* sections */
-section { padding: 72px 0; }
-.sec-head { text-align: center; max-width: 620px; margin: 0 auto 44px; }
-h2 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -.8px; font-weight: 850; line-height: 1.15; }
-.sec-head p { color: var(--text2); margin-top: 12px; font-size: 16.5px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.f-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; transition: .18s; }
-.f-card:hover { transform: translateY(-3px); border-color: rgba(43,217,124,.45); box-shadow: 0 12px 34px rgba(0,0,0,.4); }
-.f-ic { font-size: 26px; margin-bottom: 12px; display: block; }
-.f-card h3 { font-size: 17.5px; font-weight: 800; margin-bottom: 7px; letter-spacing: -.2px; }
-.f-card p { font-size: 14.5px; color: var(--text2); }
+  /* ---- the screenshot ---- */
+  .shot-frame {
+    margin:56px auto 0; max-width:1000px; border-radius:var(--r); overflow:hidden;
+    border:1px solid var(--line2); background:var(--s1);
+    box-shadow:0 40px 120px -30px rgba(0,229,122,.16), 0 20px 60px rgba(0,0,0,.8);
+  }
+  .shot-bar { display:flex; align-items:center; gap:7px; padding:11px 14px; border-bottom:1px solid var(--line); background:#000; }
+  .shot-bar i { width:10px; height:10px; border-radius:50%; background:var(--s3); display:block; }
+  .shot-bar span { margin-left:10px; font-size:11.5px; color:var(--muted); font-family:var(--mono); }
+  .shot-frame img { width:100%; display:block; }
 
-/* pricing sources strip */
-.strip { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-.src { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-.src b { display: block; font-size: 15px; margin-bottom: 4px; }
-.src span { font-size: 13.5px; color: var(--text2); }
-.src .tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; margin-bottom: 10px; }
+  /* ---- sections ---- */
+  section { padding:80px 0; border-top:1px solid var(--line); }
+  .kicker { font-size:11px; font-weight:850; letter-spacing:1.6px; text-transform:uppercase; color:var(--muted); }
+  h2 { font-size:clamp(26px,3.6vw,40px); font-weight:830; letter-spacing:-1.2px; margin:12px 0 0; }
+  .sec-lede { color:var(--text2); font-size:17px; max-width:640px; margin-top:14px; }
 
-/* downloads */
-.dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
-.dl-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px; text-align: center; }
-.dl-card .f-ic { font-size: 38px; }
-.dl-card h3 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
-.dl-card p { font-size: 14px; color: var(--text2); margin-bottom: 18px; }
-.dl-card ol { text-align: left; font-size: 14px; color: var(--text2); padding-left: 20px; line-height: 2; }
-.dl-card ol b { color: var(--text); }
-.dl-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+  /* ---- the honesty table: the actual argument for the product ---- */
+  .basis { margin-top:36px; display:grid; gap:12px; }
+  .basis-row { display:flex; gap:16px; align-items:flex-start; padding:18px;
+    background:var(--s1); border:1px solid var(--line); border-radius:var(--r); }
+  .tag { font-size:10px; font-weight:850; letter-spacing:.7px; text-transform:uppercase;
+    padding:4px 9px; border-radius:6px; white-space:nowrap; flex:0 0 auto; margin-top:2px; }
+  .tag.sold { background:var(--green-dim); color:var(--green); border:1px solid var(--green-line); }
+  .tag.valuation { background:rgba(200,230,0,.12); color:#c8e600; border:1px solid rgba(200,230,0,.4); }
+  .tag.asking { background:var(--yellow-dim); color:var(--yellow); border:1px solid var(--yellow-line); }
+  .basis-row b { display:block; font-size:15.5px; margin-bottom:3px; }
+  .basis-row p { color:var(--text2); font-size:14px; }
 
-/* cta banner */
-.banner { background: linear-gradient(135deg, rgba(43,217,124,.10), rgba(34,211,238,.07)); border: 1px solid rgba(43,217,124,.35); border-radius: 22px; padding: 54px 30px; text-align: center; box-shadow: 0 0 60px rgba(43,217,124,.08); }
-.banner h2 { margin-bottom: 10px; }
-.banner p { color: var(--text2); margin-bottom: 26px; }
+  /* ---- feature grid ---- */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:36px; }
+  .card { background:var(--s1); border:1px solid var(--line); border-radius:var(--r); padding:22px;
+    transition:border-color .15s, transform .15s; }
+  .card:hover { border-color:var(--line2); transform:translateY(-2px); }
+  .card .ic { font-size:22px; margin-bottom:12px; display:block; }
+  .card h3 { font-size:16.5px; font-weight:780; margin-bottom:7px; letter-spacing:-.3px; }
+  .card p { color:var(--text2); font-size:14px; }
 
-footer { border-top: 1px solid var(--line); padding: 34px 0 44px; color: var(--muted); font-size: 13.5px; }
-.foot-in { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-.foot-in .logo { font-size: 16px; }
-.foot-in .logo .mark { width: 24px; height: 24px; font-size: 13px; }
-.foot-links { margin-left: auto; display: flex; gap: 18px; }
-.foot-links a:hover { color: var(--text); }
+  /* ---- numbers strip ---- */
+  .nums { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-top:36px; }
+  .num { background:var(--s1); border:1px solid var(--line); border-radius:var(--r); padding:22px; }
+  .num b { display:block; font-size:32px; font-weight:850; letter-spacing:-1.2px; font-variant-numeric:tabular-nums; }
+  .num span { font-size:13px; color:var(--muted); }
+  .num.g b { color:var(--green); } .num.y b { color:var(--yellow); } .num.r b { color:var(--red); }
+
+  /* ---- steps ---- */
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:36px; counter-reset:s; }
+  .step { background:var(--s1); border:1px solid var(--line); border-radius:var(--r); padding:22px; position:relative; }
+  .step::before { counter-increment:s; content:counter(s);
+    position:absolute; top:-13px; left:22px; width:28px; height:28px; border-radius:8px;
+    background:var(--green); color:#000; font-weight:900; font-size:14px; display:grid; place-items:center; }
+  .step h3 { margin:12px 0 7px; font-size:16px; font-weight:780; }
+  .step p { color:var(--text2); font-size:14px; }
+
+  /* ---- final cta ---- */
+  .final { text-align:center; padding:90px 0; }
+  .final h2 { margin-bottom:14px; }
+  footer { border-top:1px solid var(--line); padding:40px 0; color:var(--muted); font-size:13px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:center; }
+  .warn-note { color:var(--yellow); }
 </style>
 </head>
 <body>
 
-<nav><div class="wrap nav-in">
-  <a class="logo" href="#top"><span class="mark">V</span><span><b>Vault</b>Track</span></a>
+<nav><div class="wrap">
+  <a class="brand" href="#"><span class="mark">V</span><span><b>Vault</b>Track</span></a>
   <div class="nav-links">
-    <a href="#features">Features</a>
-    <a href="#pricing-sources">Live pricing</a>
-    <a href="#download">Download</a>
+    <a href="#honest" class="hide-sm">Why it's different</a>
+    <a href="#features" class="hide-sm">Features</a>
+    <a class="btn sm go" href="download.html">Download free</a>
   </div>
-  <a class="btn" href="https://vaulttrack.bmfims.workers.dev/" target="_blank" rel="noopener">Sign in</a>
-  <a class="btn primary" href="https://vaulttrack.bmfims.workers.dev/#/register" target="_blank" rel="noopener">Get started free</a>
 </div></nav>
 
-<header class="hero" id="top"><div class="wrap">
-  <span class="pill">Free · Pokémon · LEGO · Funko · CS2 skins · Sports cards</span>
-  <h1>Your collection,<br>tracked like a <span class="neon">portfolio</span>.</h1>
-  <p class="sub">VaultTrack turns your shelves and binders into a live dashboard — real market prices, QR-labeled boxes, alerts when values move, and a leaderboard to flex on your friends.</p>
-  <div class="cta-row">
-    <a class="btn primary big" href="https://vaulttrack.bmfims.workers.dev/#/register" target="_blank" rel="noopener">Create your vault →</a>
-    <a class="btn big" href="#download">⬇ Download the app</a>
+<header><div class="wrap">
+  <div class="eyebrow">● Free · no subscription · your data stays yours</div>
+  <h1>You don't own a pile of stuff.<br>You own <span class="hl">an asset class</span>.</h1>
+  <p class="lede">
+    VaultTrack tracks what your collection is actually worth — Pokémon, LEGO, Funko, sports cards,
+    watches and CS2 skins in one place — and tells you, item by item, exactly how much to trust that number.
+  </p>
+  <div class="cta">
+    <a class="btn go" href="download.html">⬇ Download for Windows</a>
+    <a class="btn" href="https://vaulttrack.bmfims.workers.dev">Open in the browser</a>
   </div>
-  <div class="cta-note">No credit card. No ads. Works on desktop, iPhone and Android.</div>
-  <div class="cats">
-    <span class="cat"><i style="background:var(--pokemon)"></i>Pokémon TCG</span>
-    <span class="cat"><i style="background:var(--funko)"></i>Funko Pop</span>
-    <span class="cat"><i style="background:var(--lego)"></i>LEGO sets</span>
-    <span class="cat"><i style="background:var(--steam)"></i>CS2 / Steam items</span>
-    <span class="cat"><i style="background:var(--sports)"></i>Sports cards</span>
-  </div>
+  <div class="cta-note">Windows app · 81 MB · no account needed to look around</div>
 
-  <!-- mock app window (demo numbers) -->
-  <div class="mock" aria-hidden="true">
-    <div class="mock-bar"><span class="dot g"></span><span class="dot"></span><span class="dot"></span><span class="mock-url">vaulttrack — my vault</span></div>
-    <div class="mock-body">
-      <div>
-        <div class="m-label">My vault · portfolio value</div>
-        <div class="m-value">$12,486</div>
-        <div class="m-delta">▲ +$342 today · +18.4% all-time</div>
-        <svg class="m-chart" viewBox="0 0 520 150" width="100%" height="150" role="img">
-          <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2bd97c" stop-opacity=".28"/><stop offset="100%" stop-color="#2bd97c" stop-opacity="0"/>
-          </linearGradient></defs>
-          <path d="M0 128 L40 122 L80 125 L120 108 L160 112 L200 92 L240 98 L280 74 L320 80 L360 58 L400 63 L440 38 L480 44 L520 22 L520 150 L0 150 Z" fill="url(#fade)"/>
-          <path d="M0 128 L40 122 L80 125 L120 108 L160 112 L200 92 L240 98 L280 74 L320 80 L360 58 L400 63 L440 38 L480 44 L520 22" fill="none" stroke="#2bd97c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle cx="520" cy="22" r="4" fill="#2bd97c"/>
-        </svg>
-        <div class="m-bar">
-          <span style="flex:46;background:var(--pokemon)"></span><span style="flex:18;background:var(--funko)"></span>
-          <span style="flex:14;background:var(--lego)"></span><span style="flex:12;background:var(--steam)"></span>
-          <span style="flex:6;background:var(--sports)"></span><span style="flex:4;background:var(--other)"></span>
-        </div>
-      </div>
-      <div class="m-side">
-        <div class="m-tile"><span class="m-ic" style="background:rgba(183,138,0,.16);color:var(--pokemon)">◈</span>
-          <span><span class="m-t1">Charizard ex 199/165</span><br><span class="m-t2">PSA 10 · Box A-03</span></span>
-          <span class="m-amt" style="color:var(--green)">+$38</span></div>
-        <div class="m-tile"><span class="m-ic" style="background:rgba(57,135,229,.16);color:var(--steam)">⌖</span>
-          <span><span class="m-t1">AK-47 | Redline FT</span><br><span class="m-t2">CS2 · sales median</span></span>
-          <span class="m-amt">$42.52</span></div>
-        <div class="m-tile"><span class="m-ic" style="background:rgba(224,74,85,.16);color:var(--lego)">▦</span>
-          <span><span class="m-t1">LEGO 75192 Falcon</span><br><span class="m-t2">Sealed · Bag L-12</span></span>
-          <span class="m-amt" style="color:var(--green)">+$61</span></div>
-        <div class="m-tile"><span class="m-ic" style="background:rgba(43,217,124,.14);color:var(--green)">🏆</span>
-          <span><span class="m-t1">Vault Score 2,180</span><br><span class="m-t2">Gold tier · #1 of 6</span></span>
-          <span class="m-amt" style="color:var(--yellow)">👑</span></div>
-      </div>
-    </div>
+  <div class="shot-frame">
+    <div class="shot-bar"><i></i><i></i><i></i><span>vaulttrack — dashboard</span></div>
+    <img src="shot-dashboard.png" alt="VaultTrack dashboard showing portfolio value, net gain, category breakdown and recent additions" loading="lazy">
   </div>
 </div></header>
 
+<section id="honest"><div class="wrap">
+  <div class="kicker">The part nobody else does</div>
+  <h2>Every price tells you where it came from.</h2>
+  <p class="sec-lede">
+    Most collection apps show you one number and hope you don't ask. There is an enormous difference
+    between what something <em>sold</em> for and what someone is <em>asking</em> for it — and that difference
+    is the difference between a valuation and a guess. VaultTrack labels every single line.
+  </p>
+
+  <div class="basis">
+    <div class="basis-row">
+      <span class="tag sold">sold</span>
+      <div><b>A completed transaction</b>
+      <p>Real money changed hands. Pokémon singles from TCGplayer's market price, LEGO sets from BrickLink's
+         six-month record of filled orders, CS2 skins from the Steam market median. This is evidence.</p></div>
+    </div>
+    <div class="basis-row">
+      <span class="tag valuation">valuation</span>
+      <div><b>A modelled estimate</b>
+      <p>An algorithm's opinion, built from sales it has seen. Useful, and honest about being a model rather
+         than a receipt.</p></div>
+    </div>
+    <div class="basis-row">
+      <span class="tag asking">asking</span>
+      <div><b>What a seller wants</b>
+      <p>An active listing is an offer, not a sale. Anyone can ask anything. For Funko and sports cards there
+         is currently no free source of completed-sale data — so VaultTrack marks those in yellow and says so,
+         rather than dressing an asking price up as a valuation.</p></div>
+    </div>
+  </div>
+
+  <div class="nums">
+    <div class="num g"><b>A–F</b><span>Confidence grade per category, so you can see at a glance which parts of your total are solid</span></div>
+    <div class="num y"><b>20%</b><span>How far a locked price has to drift before VaultTrack flags it as stale</span></div>
+    <div class="num r"><b>0</b><span>Prices invented, rounded up, or quietly guessed</span></div>
+  </div>
+</div></section>
+
 <section id="features"><div class="wrap">
-  <div class="sec-head">
-    <h2>Everything a serious collector needs</h2>
-    <p>Built for people whose collections outgrew a spreadsheet.</p>
-  </div>
+  <div class="kicker">What you get</div>
+  <h2>Built like something you'd hand an insurer.</h2>
+  <p class="sec-lede">Not a spreadsheet with a dark theme. A real inventory system with the paperwork to match.</p>
+
   <div class="grid">
-    <div class="f-card"><span class="f-ic">📈</span><h3>Prices from real sales</h3><p>Values update automatically from TCGplayer market data, eBay medians and Steam's own sold-price history — not somebody's guess. Every item gets a price timeline like a stock chart.</p></div>
-    <div class="f-card"><span class="f-ic">⬛</span><h3>QR labels for every box</h3><p>Print labels for boxes, bags and items on a thermal label printer. Scan any code with your phone and jump straight to what's inside — perfect for moving or a packed closet.</p></div>
-    <div class="f-card"><span class="f-ic">▣</span><h3>Pack Mode</h3><p>Box up a room in minutes: scan items into a box, seal it, and VaultTrack remembers exactly where everything lives. Audit mode verifies a box's contents later.</p></div>
-    <div class="f-card"><span class="f-ic">🏆</span><h3>A leaderboard for your crew</h3><p>Vault Score rates value, organization, item quality and storage game. Earn XP for scans and pack jobs, keep streaks, climb Bronze → Mythic, and react to your friends' pulls in the feed.</p></div>
-    <div class="f-card"><span class="f-ic">🔔</span><h3>Alerts & wishlist</h3><p>Set high/low price alerts on any item. Wishlist tracks what you're hunting and pings you when it dips under your target.</p></div>
-    <div class="f-card"><span class="f-ic">💎</span><h3>Graded-card intelligence</h3><p>PSA cert lookup autofills grades, and population stats show how rare your slab really is. Grading ROI math tells you if that raw card is worth sending in.</p></div>
-    <div class="f-card"><span class="f-ic">👥</span><h3>Multi-user vaults</h3><p>Everyone gets their own vault. Share view or edit access with the people you choose — and show off with a public read-only showcase link.</p></div>
-    <div class="f-card"><span class="f-ic">📊</span><h3>Analytics & P/L</h3><p>Cost basis vs. market value, realized profit on sales, best performers, spend by month, and a full inventory report you can print.</p></div>
-    <div class="f-card"><span class="f-ic">💡</span><h3>You steer the roadmap</h3><p>An in-app Ideas board where anyone can request features and vote. The most-wanted ideas actually get built.</p></div>
-  </div>
-</div></section>
-
-<section class="strip" id="pricing-sources"><div class="wrap">
-  <div class="sec-head">
-    <h2>Honest pricing, category by category</h2>
-    <p>No made-up numbers. Every category pulls from the most reliable free source that exists for it.</p>
-  </div>
-  <div class="src-grid">
-    <div class="src"><span class="tag" style="background:rgba(183,138,0,.15);color:var(--pokemon)">Pokémon</span><b>TCGplayer market + card database</b><span>Search-as-you-type card matching with images, market prices derived from actual sales, historic backfill on add.</span></div>
-    <div class="src"><span class="tag" style="background:rgba(57,135,229,.15);color:var(--steam)">CS2 · TF2 · Dota · Rust</span><b>Steam Community Market</b><span>Steam's own median sold prices — the cleanest sales data in collecting. Priced the second you add an item.</span></div>
-    <div class="src"><span class="tag" style="background:rgba(18,162,181,.15);color:var(--funko)">Funko · Graded · Sports</span><b>eBay live-market medians</b><span>Trimmed medians of real listings for your exact item and grade, with photos pulled in automatically.</span></div>
-    <div class="src"><span class="tag" style="background:rgba(224,74,85,.15);color:var(--lego)">LEGO</span><b>Rebrickable + eBay</b><span>Set lookups with real names, piece counts and box art — paired with live market medians for sealed and built sets.</span></div>
-  </div>
-</div></section>
-
-<section id="download"><div class="wrap">
-  <div class="sec-head">
-    <h2>Get VaultTrack on every screen</h2>
-    <p>One account, one vault, synced everywhere. Sign in and it's all just there.</p>
-  </div>
-  <div class="dl-grid">
-    <div class="dl-card">
-      <span class="f-ic">🖥️</span>
-      <h3>Windows</h3>
-      <p>A real installed app — taskbar icon, its own window, stays signed in.</p>
-      <a class="btn primary" href="download.html">⬇ Download for Windows</a>
-      <div class="dl-note">~81 MB · Windows 10/11 · unsigned app: SmartScreen may ask once — "More info → Run anyway"</div>
-    </div>
-    <div class="dl-card">
-      <span class="f-ic">📱</span>
-      <h3>iPhone & iPad</h3>
-      <p>Installs straight from Safari — no App Store needed.</p>
-      <ol>
-        <li>Open <b>the app</b> in Safari</li>
-        <li>Tap <b>Share</b> → <b>Add to Home Screen</b></li>
-        <li>Tap <b>Add</b> — done</li>
-      </ol>
-      <div class="dl-note"><a class="btn" style="margin-top:8px" href="https://vaulttrack.bmfims.workers.dev/" target="_blank" rel="noopener">Open the app</a></div>
-    </div>
-    <div class="dl-card">
-      <span class="f-ic">🤖</span>
-      <h3>Android</h3>
-      <p>Chrome installs it like a native app.</p>
-      <ol>
-        <li>Open <b>the app</b> in Chrome</li>
-        <li>Tap <b>⋮</b> → <b>Add to Home screen</b></li>
-        <li>Confirm <b>Install</b></li>
-      </ol>
-      <div class="dl-note"><a class="btn" style="margin-top:8px" href="https://vaulttrack.bmfims.workers.dev/" target="_blank" rel="noopener">Open the app</a></div>
-    </div>
+    <div class="card"><span class="ic">📋</span><h3>Schedule of value</h3>
+      <p>A printable appraisal document — every item, its value, and the evidence behind that value. Share it as a read-only link that expires on its own.</p></div>
+    <div class="card"><span class="ic">📈</span><h3>Real performance</h3>
+      <p>Return on what you actually paid, annualised, with holding periods and long- vs short-term flags on every line.</p></div>
+    <div class="card"><span class="ic">🧾</span><h3>Realised gains by year</h3>
+      <p>Everything you've sold, with cost basis, fees and holding period worked out. Hand your accountant a link.</p></div>
+    <div class="card"><span class="ic">🩺</span><h3>Data health</h3>
+      <p>Finds the things that quietly distort your total: items counted at zero, orphaned boxes, prices that stopped updating, decimal-point disasters.</p></div>
+    <div class="card"><span class="ic">📦</span><h3>Boxes, bags, barcodes</h3>
+      <p>Print QR labels, scan a box, see what's inside. Pack Mode makes moving house survivable.</p></div>
+    <div class="card"><span class="ic">🎮</span><h3>Steam inventories</h3>
+      <p>Link up to five accounts. CS2, TF2, Dota and Rust inventories priced off real market sales, counted alongside everything else.</p></div>
+    <div class="card"><span class="ic">📸</span><h3>Backups that restore</h3>
+      <p>Nightly snapshots kept two weeks. Compare before you restore. Deleted things come back; anything newer stays put.</p></div>
+    <div class="card"><span class="ic">📜</span><h3>Change history</h3>
+      <p>Every edit to a price, condition or cost basis — what it was, what it became, who changed it. Defensible after the fact.</p></div>
+    <div class="card"><span class="ic">⚔</span><h3>Friends &amp; rivalries</h3>
+      <p>Compare vaults head-to-head, category by category. Entirely opt-in, and what you paid is never visible to anyone.</p></div>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="banner">
-    <h2>Start tracking in under a minute</h2>
-    <p>Make an account, add your first item, watch the numbers move. It's free.</p>
-    <a class="btn primary big" href="https://vaulttrack.bmfims.workers.dev/#/register" target="_blank" rel="noopener">Create your vault →</a>
+  <div class="kicker">Getting started</div>
+  <h2>Three screens and you're tracking.</h2>
+  <div class="steps">
+    <div class="step"><h3>Install it</h3><p>One download, no account creation, no email confirmation loop. It opens straight into the app.</p></div>
+    <div class="step"><h3>Save your recovery code</h3><p>VaultTrack sends no email, so this code is your only way back in. It shows it once and makes you confirm you've stored it.</p></div>
+    <div class="step"><h3>Add something</h3><p>Name it, pick a category. VaultTrack finds the market price and starts tracking it every night.</p></div>
   </div>
 </div></section>
 
-<footer><div class="wrap foot-in">
-  <a class="logo" href="#top"><span class="mark">V</span><span><b>Vault</b>Track</span></a>
-  <span>Prices refresh nightly from public market data. Not financial advice — collect what you love.</span>
-  <div class="foot-links">
-    <a href="https://vaulttrack.bmfims.workers.dev/" target="_blank" rel="noopener">Sign in</a>
-    <a href="https://vaulttrack.bmfims.workers.dev/#/register" target="_blank" rel="noopener">Register</a>
-    <a href="#download">Download</a>
+<section><div class="wrap">
+  <div class="kicker">The honest bit</div>
+  <h2>What VaultTrack won't do.</h2>
+  <p class="sec-lede">
+    It won't tell you what to buy or sell — it shows you what the data says and lets you decide.
+    It can't get completed-sale prices for Funko or sports cards, because no free source of that data exists
+    right now; those stay marked <span class="warn-note">asking</span> until one does.
+    And it isn't a certified appraisal — it's your own records, well kept and clearly sourced.
+  </p>
+</div></section>
+
+<div class="final"><div class="wrap">
+  <h2>Find out what it's actually worth.</h2>
+  <p class="sec-lede" style="margin:0 auto 30px">Free, and it stays free.</p>
+  <div class="cta">
+    <a class="btn go" href="download.html">⬇ Download for Windows</a>
+    <a class="btn" href="https://vaulttrack.bmfims.workers.dev">Open in the browser</a>
   </div>
+</div></div>
+
+<footer><div class="wrap">
+  <span>VaultTrack — your vault, tracked.</span>
+  <span>Prices are records, not advice. Not a certified appraisal.</span>
 </div></footer>
 
 </body>
